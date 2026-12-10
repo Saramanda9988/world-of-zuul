@@ -13,6 +13,11 @@ import java.util.Objects;
  * @version 2.0
  */
 public class Item {
+    /** 魔法饼干默认提供的负重上限增益（单位：千克）。 */
+    public static final double MAGIC_COOKIE_BONUS = 5.0;
+    /** 魔法饼干默认重量（单位：千克）。 */
+    public static final double MAGIC_COOKIE_WEIGHT = 0.2;
+
     /** 物品名称（标准化为小写，用于命令参数匹配）。 */
     private final String name;
     /** 物品的详细描述文本。 */
@@ -67,6 +72,20 @@ public class Item {
         this.weight = weight;
         this.edible = edible;
         this.capacityBonus = capacityBonus;
+    }
+
+    /**
+     * 创建一块标准的魔法饼干物品，食用后可提升玩家负重上限。
+     *
+     * @return 魔法饼干 {@link Item} 实例
+     */
+    public static Item createMagicCookie() {
+        return new Item(
+                "cookie",
+                "a glowing magic cookie that boosts carry capacity",
+                MAGIC_COOKIE_WEIGHT,
+                true,
+                MAGIC_COOKIE_BONUS);
     }
 
     /**
