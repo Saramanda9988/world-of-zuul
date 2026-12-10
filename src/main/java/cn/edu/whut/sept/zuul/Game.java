@@ -136,6 +136,12 @@ public class Game {
         Room cookieRoom = rooms.get(random.nextInt(rooms.size()));
         cookieRoom.addItem(Item.createMagicCookie());
 
+        // 创建随机传送房间并连接到实验室与办公室南侧出口
+        TransporterRoom transporter = new TransporterRoom(
+                "in a glowing magic transporter chamber", rooms, random);
+        lab.setExit("south", transporter);
+        office.setExit("south", transporter);
+
         player = new Player(DEFAULT_PLAYER_NAME, outside);
     }
 
@@ -242,10 +248,20 @@ public class Game {
     /**
      * 将玩家移动到目标房间并记录移动历史。
      *
+     * <p>如果目标房间为 {@link TransporterRoom}，则会触发随机传送机制，
+     * 将玩家自动传送至候选房间池中的随机房间。</p>
+     *
      * @param nextRoom 目标房间对象，不可为 {@code null}
      */
     public void movePlayerTo(Room nextRoom) {
-        player.moveTo(nextRoom);
+        if (nextRoom instanceof TransporterRoom transporter) {
+            println("Whoosh! You entered " + transporter.getShortDescription()
+                    + " and were magically teleported!");
+            Room destination = transporter.selectRandomDestination();
+            player.moveTo(destination);
+        } else {
+            player.moveTo(nextRoom);
+        }
     }
 
     /**

@@ -177,6 +177,15 @@ public class Room {
     }
 
     /**
+     * 判断当前房间是否具备随机传送功能。
+     *
+     * @return 普通房间固定返回 {@code false}；传送房间子类返回 {@code true}
+     */
+    public boolean isTransporter() {
+        return false;
+    }
+
+    /**
      * 生成当前房间所有物品的格式化描述文本，包含各物品名称、描述、单重与总重。
      *
      * @return 房间物品清单字符串
