@@ -23,6 +23,12 @@ public class CommandRegistry {
     private final Map<String, CommandHandler> handlers = new LinkedHashMap<>();
 
     /**
+     * 构造一个空的命令注册表实例。
+     */
+    public CommandRegistry() {
+    }
+
+    /**
      * 向注册表中注册一个命令处理器。
      *
      * @param handler 待注册的命令处理器，不可为 {@code null}

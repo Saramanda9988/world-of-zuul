@@ -11,6 +11,12 @@ import cn.edu.whut.sept.zuul.Game;
  */
 public class HelpCommand implements CommandHandler {
 
+    /**
+     * 构造 {@code help} 命令处理器实例。
+     */
+    public HelpCommand() {
+    }
+
     @Override
     public String getName() {
         return "help";

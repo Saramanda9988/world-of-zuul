@@ -14,6 +14,12 @@ import cn.edu.whut.sept.zuul.Game;
  */
 public class QuitCommand implements CommandHandler {
 
+    /**
+     * 构造 {@code quit} 命令处理器实例。
+     */
+    public QuitCommand() {
+    }
+
     @Override
     public String getName() {
         return "quit";

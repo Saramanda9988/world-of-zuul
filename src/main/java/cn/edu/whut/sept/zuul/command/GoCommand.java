@@ -12,6 +12,12 @@ import cn.edu.whut.sept.zuul.Room;
  */
 public class GoCommand implements CommandHandler {
 
+    /**
+     * 构造 {@code go} 命令处理器实例。
+     */
+    public GoCommand() {
+    }
+
     @Override
     public String getName() {
         return "go";
