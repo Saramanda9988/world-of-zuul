@@ -1,5 +1,6 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.Locale;
 import java.util.Scanner;
 
 /**
@@ -38,16 +39,20 @@ public class Parser {
         String word1 = null;
         String word2 = null;
 
-        // 打印命令行提示符并读取一整行用户输入
+        // 打印命令行提示符并读取一整行用户输入；若输入流已结束则优雅返回 quit 指令
         System.out.print("> ");
+        if (!reader.hasNextLine()) {
+            return new Command("quit", null);
+        }
         inputLine = reader.nextLine();
 
-        // 从输入行中依次提取前两个单词（命令词与可选参数词）
-        Scanner tokenizer = new Scanner(inputLine);
-        if (tokenizer.hasNext()) {
-            word1 = tokenizer.next();
+        // 使用 try-with-resources 管理分词器，避免资源泄漏
+        try (Scanner tokenizer = new Scanner(inputLine)) {
             if (tokenizer.hasNext()) {
-                word2 = tokenizer.next();
+                word1 = tokenizer.next().toLowerCase(Locale.ROOT);
+                if (tokenizer.hasNext()) {
+                    word2 = tokenizer.next().toLowerCase(Locale.ROOT);
+                }
             }
         }
 

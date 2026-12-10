@@ -11,7 +11,7 @@ package cn.edu.whut.sept.zuul;
  */
 public class CommandWords {
     /** 定义游戏支持的全部合法命令词常量数组。 */
-    private static final String[] validCommands = {
+    private static final String[] VALID_COMMANDS = {
         "go", "quit", "help"
     };
 
@@ -29,8 +29,8 @@ public class CommandWords {
      * @return 如果 {@code aString} 存在于合法命令数组中返回 {@code true}，否则返回 {@code false}
      */
     public boolean isCommand(String aString) {
-        for (int i = 0; i < validCommands.length; i++) {
-            if (validCommands[i].equals(aString)) {
+        for (String validCommand : VALID_COMMANDS) {
+            if (validCommand.equals(aString)) {
                 return true;
             }
         }
@@ -42,7 +42,7 @@ public class CommandWords {
      * 将所有合法命令词依次输出到标准控制台。
      */
     public void showAll() {
-        for (String command : validCommands) {
+        for (String command : VALID_COMMANDS) {
             System.out.print(command + "  ");
         }
         System.out.println();
