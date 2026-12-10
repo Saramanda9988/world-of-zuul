@@ -1,6 +1,7 @@
 package cn.edu.whut.sept.zuul;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -14,9 +15,9 @@ import java.util.Set;
  */
 public class Room {
     /** 房间的简短文字描述。 */
-    private String description;
-    /** 存储房间出口的映射表，键为方向字符串，值为该方向连接的相邻房间对象。 */
-    private HashMap<String, Room> exits;
+    private final String description;
+    /** 存储房间出口的有序映射表，键为方向字符串，值为该方向连接的相邻房间对象。 */
+    private final Map<String, Room> exits;
 
     /**
      * 创建一个具有指定描述的房间实例，初始状态下不包含任何出口。
@@ -25,7 +26,7 @@ public class Room {
      */
     public Room(String description) {
         this.description = description;
-        exits = new HashMap<>();
+        this.exits = new LinkedHashMap<>();
     }
 
     /**
@@ -62,13 +63,13 @@ public class Room {
      * @return 形如 {@code "Exits: north west"} 的出口汇总字符串
      */
     private String getExitString() {
-        String returnString = "Exits:";
+        StringBuilder builder = new StringBuilder("Exits:");
         Set<String> keys = exits.keySet();
-        // 遍历所有出口方向并拼接至结果字符串
+        // 使用 StringBuilder 拼接出口方向，避免循环内重复创建 String 对象
         for (String exit : keys) {
-            returnString += " " + exit;
+            builder.append(' ').append(exit);
         }
-        return returnString;
+        return builder.toString();
     }
 
     /**
