@@ -4,6 +4,7 @@ import cn.edu.whut.sept.zuul.command.BackCommand;
 import cn.edu.whut.sept.zuul.command.CommandHandler;
 import cn.edu.whut.sept.zuul.command.CommandRegistry;
 import cn.edu.whut.sept.zuul.command.DropCommand;
+import cn.edu.whut.sept.zuul.command.EatCommand;
 import cn.edu.whut.sept.zuul.command.GoCommand;
 import cn.edu.whut.sept.zuul.command.HelpCommand;
 import cn.edu.whut.sept.zuul.command.ItemsCommand;
@@ -12,7 +13,11 @@ import cn.edu.whut.sept.zuul.command.QuitCommand;
 import cn.edu.whut.sept.zuul.command.TakeCommand;
 import java.io.InputStream;
 import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 
 /**
  * 该类是“World-of-Zuul”应用程序的主控类。
@@ -34,6 +39,10 @@ public class Game {
     private final Parser parser;
     /** 游戏文本输出流，默认为标准输出。 */
     private final PrintStream out;
+    /** 随机数生成器，用于魔法饼干随机投放等随机机制（支持测试注入）。 */
+    private final Random random;
+    /** 地图中的所有普通房间集合。 */
+    private final List<Room> rooms = new ArrayList<>();
     /** 当前参与游戏的玩家实体。 */
     private Player player;
 
@@ -41,7 +50,7 @@ public class Game {
      * 使用标准输入输出流创建并初始化游戏实例。
      */
     public Game() {
-        this(System.in, System.out);
+        this(System.in, System.out, new Random());
     }
 
     /**
@@ -51,7 +60,19 @@ public class Game {
      * @param outputStream 游戏输出流
      */
     public Game(InputStream inputStream, PrintStream outputStream) {
+        this(inputStream, outputStream, new Random());
+    }
+
+    /**
+     * 使用指定的输入输出流与随机数生成器创建游戏实例，支持确定性单元测试。
+     *
+     * @param inputStream  用户输入流
+     * @param outputStream 游戏输出流
+     * @param random       随机数生成器
+     */
+    public Game(InputStream inputStream, PrintStream outputStream, Random random) {
         this.out = Objects.requireNonNull(outputStream, "PrintStream must not be null");
+        this.random = Objects.requireNonNull(random, "Random must not be null");
         this.commandRegistry = new CommandRegistry();
         registerDefaultCommands();
         this.parser = new Parser(commandRegistry, inputStream, out);
@@ -68,6 +89,7 @@ public class Game {
         commandRegistry.register(new TakeCommand());
         commandRegistry.register(new DropCommand());
         commandRegistry.register(new ItemsCommand());
+        commandRegistry.register(new EatCommand());
         commandRegistry.register(new HelpCommand());
         commandRegistry.register(new QuitCommand());
     }
@@ -103,6 +125,16 @@ public class Game {
         lab.addItem(new Item("cable", "a braided USB-C cable", 0.6));
         office.addItem(new Item("textbook", "a thick software engineering textbook", 3.0));
         office.addItem(new Item("keycard", "an admin access keycard", 0.2));
+
+        rooms.add(outside);
+        rooms.add(theater);
+        rooms.add(pub);
+        rooms.add(lab);
+        rooms.add(office);
+
+        // 随机在校园某个房间放置一块魔法饼干
+        Room cookieRoom = rooms.get(random.nextInt(rooms.size()));
+        cookieRoom.addItem(Item.createMagicCookie());
 
         player = new Player(DEFAULT_PLAYER_NAME, outside);
     }
@@ -178,6 +210,15 @@ public class Game {
      */
     public Player getPlayer() {
         return player;
+    }
+
+    /**
+     * 获取地图中全部普通房间的不可变列表。
+     *
+     * @return 房间列表只读视图
+     */
+    public List<Room> getRooms() {
+        return Collections.unmodifiableList(rooms);
     }
 
     /**
