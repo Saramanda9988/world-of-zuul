@@ -3,10 +3,13 @@ package cn.edu.whut.sept.zuul;
 import cn.edu.whut.sept.zuul.command.BackCommand;
 import cn.edu.whut.sept.zuul.command.CommandHandler;
 import cn.edu.whut.sept.zuul.command.CommandRegistry;
+import cn.edu.whut.sept.zuul.command.DropCommand;
 import cn.edu.whut.sept.zuul.command.GoCommand;
 import cn.edu.whut.sept.zuul.command.HelpCommand;
+import cn.edu.whut.sept.zuul.command.ItemsCommand;
 import cn.edu.whut.sept.zuul.command.LookCommand;
 import cn.edu.whut.sept.zuul.command.QuitCommand;
+import cn.edu.whut.sept.zuul.command.TakeCommand;
 import java.io.InputStream;
 import java.io.PrintStream;
 import java.util.Objects;
@@ -62,6 +65,9 @@ public class Game {
         commandRegistry.register(new GoCommand());
         commandRegistry.register(new BackCommand());
         commandRegistry.register(new LookCommand());
+        commandRegistry.register(new TakeCommand());
+        commandRegistry.register(new DropCommand());
+        commandRegistry.register(new ItemsCommand());
         commandRegistry.register(new HelpCommand());
         commandRegistry.register(new QuitCommand());
     }
