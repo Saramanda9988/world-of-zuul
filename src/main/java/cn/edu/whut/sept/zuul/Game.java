@@ -255,8 +255,8 @@ public class Game {
      */
     public void movePlayerTo(Room nextRoom) {
         if (nextRoom instanceof TransporterRoom transporter) {
-            println("Whoosh! You entered " + transporter.getShortDescription()
-                    + " and were magically teleported!");
+            println("Whoosh! You are " + transporter.getShortDescription()
+                    + " and have been magically teleported!");
             Room destination = transporter.selectRandomDestination();
             player.moveTo(destination);
         } else {
