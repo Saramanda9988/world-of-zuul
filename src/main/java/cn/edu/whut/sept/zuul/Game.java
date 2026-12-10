@@ -4,6 +4,7 @@ import cn.edu.whut.sept.zuul.command.CommandHandler;
 import cn.edu.whut.sept.zuul.command.CommandRegistry;
 import cn.edu.whut.sept.zuul.command.GoCommand;
 import cn.edu.whut.sept.zuul.command.HelpCommand;
+import cn.edu.whut.sept.zuul.command.LookCommand;
 import cn.edu.whut.sept.zuul.command.QuitCommand;
 import java.io.InputStream;
 import java.io.PrintStream;
@@ -55,6 +56,7 @@ public class Game {
      */
     private void registerDefaultCommands() {
         commandRegistry.register(new GoCommand());
+        commandRegistry.register(new LookCommand());
         commandRegistry.register(new HelpCommand());
         commandRegistry.register(new QuitCommand());
     }
@@ -80,6 +82,16 @@ public class Game {
         lab.setExit("east", office);
 
         office.setExit("west", lab);
+
+        // 为各个房间放置初始物件
+        outside.addItem(new Item("map", "a folded campus map", 0.5));
+        theater.addItem(new Item("notebook", "a spiral lecture notebook", 1.2));
+        theater.addItem(new Item("projector", "a heavy classroom projector", 8.5));
+        pub.addItem(new Item("mug", "a ceramic coffee mug", 0.8));
+        lab.addItem(new Item("laptop", "a silver developer laptop", 2.5));
+        lab.addItem(new Item("cable", "a braided USB-C cable", 0.6));
+        office.addItem(new Item("textbook", "a thick software engineering textbook", 3.0));
+        office.addItem(new Item("keycard", "an admin access keycard", 0.2));
 
         currentRoom = outside;
     }
