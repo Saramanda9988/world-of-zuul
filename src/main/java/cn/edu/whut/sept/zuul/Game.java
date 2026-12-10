@@ -1,5 +1,6 @@
 package cn.edu.whut.sept.zuul;
 
+import cn.edu.whut.sept.zuul.command.BackCommand;
 import cn.edu.whut.sept.zuul.command.CommandHandler;
 import cn.edu.whut.sept.zuul.command.CommandRegistry;
 import cn.edu.whut.sept.zuul.command.GoCommand;
@@ -21,14 +22,17 @@ import java.util.Objects;
  * @version 2.0
  */
 public class Game {
+    /** 游戏默认玩家名称。 */
+    public static final String DEFAULT_PLAYER_NAME = "Adventurer";
+
     /** 命令注册表，维护命令名与处理器的映射关系。 */
     private final CommandRegistry commandRegistry;
     /** 命令解析器，负责将用户输入解析为 Command 对象。 */
     private final Parser parser;
     /** 游戏文本输出流，默认为标准输出。 */
     private final PrintStream out;
-    /** 记录玩家当前所在的房间对象。 */
-    private Room currentRoom;
+    /** 当前参与游戏的玩家实体。 */
+    private Player player;
 
     /**
      * 使用标准输入输出流创建并初始化游戏实例。
@@ -56,6 +60,7 @@ public class Game {
      */
     private void registerDefaultCommands() {
         commandRegistry.register(new GoCommand());
+        commandRegistry.register(new BackCommand());
         commandRegistry.register(new LookCommand());
         commandRegistry.register(new HelpCommand());
         commandRegistry.register(new QuitCommand());
@@ -93,7 +98,7 @@ public class Game {
         office.addItem(new Item("textbook", "a thick software engineering textbook", 3.0));
         office.addItem(new Item("keycard", "an admin access keycard", 0.2));
 
-        currentRoom = outside;
+        player = new Player(DEFAULT_PLAYER_NAME, outside);
     }
 
     /**
@@ -115,11 +120,11 @@ public class Game {
      */
     private void printWelcome() {
         println("");
-        println("Welcome to the World of Zuul!");
+        println("Welcome to the World of Zuul, " + player.getName() + "!");
         println("World of Zuul is a new, exciting campus adventure game.");
         println("Type 'help' if you need help.");
         println("");
-        println(currentRoom.getLongDescription());
+        println(getCurrentRoom().getLongDescription());
     }
 
     /**
@@ -161,21 +166,39 @@ public class Game {
     }
 
     /**
+     * 获取当前游戏玩家对象。
+     *
+     * @return 玩家实体
+     */
+    public Player getPlayer() {
+        return player;
+    }
+
+    /**
      * 获取玩家当前所处的房间对象。
      *
      * @return 当前房间对象
      */
     public Room getCurrentRoom() {
-        return currentRoom;
+        return player.getCurrentRoom();
     }
 
     /**
-     * 更新玩家当前所处的房间对象。
+     * 更新玩家当前所处的房间对象（不记录移动历史）。
      *
      * @param room 新的当前房间对象，不可为 {@code null}
      */
     public void setCurrentRoom(Room room) {
-        this.currentRoom = Objects.requireNonNull(room, "Current room must not be null");
+        player.setCurrentRoom(room);
+    }
+
+    /**
+     * 将玩家移动到目标房间并记录移动历史。
+     *
+     * @param nextRoom 目标房间对象，不可为 {@code null}
+     */
+    public void movePlayerTo(Room nextRoom) {
+        player.moveTo(nextRoom);
     }
 
     /**
