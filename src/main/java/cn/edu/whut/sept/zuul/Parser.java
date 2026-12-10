@@ -1,73 +1,100 @@
 package cn.edu.whut.sept.zuul;
 
+import cn.edu.whut.sept.zuul.command.CommandRegistry;
+import java.io.InputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Scanner;
 
 /**
- * 命令解析器类，负责从标准输入读取用户键入的文本行并将其解析为 {@link Command} 对象。
+ * 命令解析器类，负责从输入流读取用户键入的文本行并将其解析为 {@link Command} 对象。
  *
- * <p>每次调用 {@link #getCommand()} 时，解析器从终端读取一行文本，
- * 提取前两个以空白字符分隔的单词，并借助 {@link CommandWords} 校验第一个单词是否为合法命令。</p>
+ * <p>重构后的解析器支持通过构造方法注入自定义 {@link CommandRegistry}、{@link InputStream}
+ * 与 {@link PrintStream}，从而解除对标准终端 I/O 的硬编码依赖，便于自动化单元测试。</p>
  *
  * @author Michael Kölling and David J. Barnes
- * @version 1.0
+ * @version 2.0
  */
 public class Parser {
-    /** 保存所有合法命令词的词汇表对象。 */
-    private CommandWords commands;
-    /** 绑定标准输入流（{@code System.in}）的扫描器，用于读取用户输入。 */
-    private Scanner reader;
+    /** 已注册的合法命令注册表。 */
+    private final CommandRegistry commandRegistry;
+    /** 输入流扫描器。 */
+    private final Scanner reader;
+    /** 输出提示符使用的打印流。 */
+    private final PrintStream out;
 
     /**
-     * 构造一个默认命令解析器，初始化合法命令词汇表和标准输入扫描器。
+     * 使用标准输入输出流构造命令解析器。
+     *
+     * @param commandRegistry 已注册命令的注册表
      */
-    public Parser() {
-        commands = new CommandWords();
-        reader = new Scanner(System.in);
+    public Parser(CommandRegistry commandRegistry) {
+        this(commandRegistry, System.in, System.out);
     }
 
     /**
-     * 读取用户输入的下一行文本并解析为 {@link Command} 对象。
+     * 使用指定的命令注册表与输入输出流构造命令解析器。
      *
-     * <p>若输入行包含超过两个单词，其余单词将被忽略；
-     * 若第一个单词不在合法命令表中，则返回的命令对象其命令词为 {@code null}。</p>
+     * @param commandRegistry 已注册命令的注册表
+     * @param inputStream     命令文本输入流
+     * @param outputStream    提示符输出流
+     */
+    public Parser(CommandRegistry commandRegistry, InputStream inputStream, PrintStream outputStream) {
+        this.commandRegistry = Objects.requireNonNull(commandRegistry, "CommandRegistry must not be null");
+        this.reader = new Scanner(Objects.requireNonNull(inputStream, "InputStream must not be null"),
+                StandardCharsets.UTF_8);
+        this.out = Objects.requireNonNull(outputStream, "PrintStream must not be null");
+    }
+
+    /**
+     * 读取输入流中的下一行文本并解析为 {@link Command} 对象。
      *
-     * @return 解析生成的 {@link Command} 命令对象
+     * <p>命令词会自动转换为小写以实现大小写不敏感匹配；当输入流到达末尾（EOF）时，
+     * 返回 {@code quit} 命令以优雅终止游戏循环。</p>
+     *
+     * @return 解析生成的 {@link Command} 对象
      */
     public Command getCommand() {
-        String inputLine;
-        String word1 = null;
-        String word2 = null;
-
-        // 打印命令行提示符并读取一整行用户输入；若输入流已结束则优雅返回 quit 指令
-        System.out.print("> ");
+        out.print("> ");
         if (!reader.hasNextLine()) {
             return new Command("quit", null);
         }
-        inputLine = reader.nextLine();
+        return parseLine(reader.nextLine());
+    }
 
-        // 使用 try-with-resources 管理分词器，避免资源泄漏
-        try (Scanner tokenizer = new Scanner(inputLine)) {
-            if (tokenizer.hasNext()) {
-                word1 = tokenizer.next().toLowerCase(Locale.ROOT);
+    /**
+     * 将单行文本解析为 {@link Command} 对象。
+     *
+     * @param inputLine 待解析的用户输入文本行
+     * @return 解析生成的 {@link Command} 对象
+     */
+    public Command parseLine(String inputLine) {
+        String word1 = null;
+        String word2 = null;
+
+        if (inputLine != null) {
+            try (Scanner tokenizer = new Scanner(inputLine)) {
                 if (tokenizer.hasNext()) {
-                    word2 = tokenizer.next().toLowerCase(Locale.ROOT);
+                    word1 = tokenizer.next().toLowerCase(Locale.ROOT);
+                    if (tokenizer.hasNext()) {
+                        word2 = tokenizer.next().toLowerCase(Locale.ROOT);
+                    }
                 }
             }
         }
 
-        // 校验首词是否为已注册的合法命令，并构造对应 Command 实例
-        if (commands.isCommand(word1)) {
+        if (commandRegistry.isCommand(word1)) {
             return new Command(word1, word2);
-        } else {
-            return new Command(null, word2);
         }
+        return new Command(null, word2);
     }
 
     /**
-     * 向标准输出打印所有当前支持的合法命令词。
+     * 向输出流打印当前所有已注册的合法命令词。
      */
     public void showCommands() {
-        commands.showAll();
+        out.println(commandRegistry.getCommandListString());
     }
 }
